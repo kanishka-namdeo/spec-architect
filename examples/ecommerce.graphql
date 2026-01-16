@@ -1,0 +1,560 @@
+"""
+GraphQL Schema for E-Commerce API
+"""
+
+scalar DateTime
+scalar UUID
+scalar Email
+scalar URL
+
+"""
+Root Query type - all queries start here
+"""
+type Query {
+  """
+  Get a single product by ID
+  """
+  product(id: UUID!): Product
+
+  """
+  List all products with filtering and pagination
+  """
+  products(
+    category: String
+    minPrice: Float
+    maxPrice: Float
+    inStock: Boolean
+    limit: Int = 20
+    offset: Int = 0
+  ): ProductConnection!
+
+  """
+  Get a single category by ID
+  """
+  category(id: UUID!): Category
+
+  """
+  List all categories
+  """
+  categories(parent: UUID): [Category!]!
+
+  """
+  Get current authenticated user
+  """
+  me: User
+
+  """
+  Get a single order by ID
+  """
+  order(id: UUID!): Order
+
+  """
+  List orders for the current user
+  """
+  myOrders(limit: Int = 10, offset: Int = 0): OrderConnection!
+
+  """
+  Get a single review by ID
+  """
+  review(id: UUID!): Review
+
+  """
+  Get reviews for a product
+  """
+  productReviews(
+    productId: UUID!
+    minRating: Int
+    limit: Int = 10
+    offset: Int = 0
+  ): ReviewConnection!
+
+  """
+  Search products
+  """
+  searchProducts(query: String!, limit: Int = 20): [Product!]!
+}
+
+"""
+Root Mutation type - all mutations start here
+"""
+type Mutation {
+  """
+  Create a new product (admin only)
+  """
+  createProduct(input: CreateProductInput!): Product!
+
+  """
+  Update an existing product (admin only)
+  """
+  updateProduct(id: UUID!, input: UpdateProductInput!): Product!
+
+  """
+  Delete a product (admin only)
+  """
+  deleteProduct(id: UUID!): Boolean!
+
+  """
+  Create a new category (admin only)
+  """
+  createCategory(input: CreateCategoryInput!): Category!
+
+  """
+  Update a category (admin only)
+  """
+  updateCategory(id: UUID!, input: UpdateCategoryInput!): Category!
+
+  """
+  Register a new user
+  """
+  register(input: RegisterInput!): AuthPayload!
+
+  """
+  Login with email and password
+  """
+  login(email: Email!, password: String!): AuthPayload!
+
+  """
+  Update user profile
+  """
+  updateProfile(input: UpdateProfileInput!): User!
+
+  """
+  Create a new order
+  """
+  createOrder(input: CreateOrderInput!): Order!
+
+  """
+  Cancel an order
+  """
+  cancelOrder(id: UUID!): Order!
+
+  """
+  Add a product review
+  """
+  createReview(input: CreateReviewInput!): Review!
+
+  """
+  Update a review
+  """
+  updateReview(id: UUID!, input: UpdateReviewInput!): Review!
+
+  """
+  Delete a review
+  """
+  deleteReview(id: UUID!): Boolean!
+
+  """
+  Add item to cart
+  """
+  addToCart(productId: UUID!, quantity: Int!): Cart!
+
+  """
+  Update cart item quantity
+  """
+  updateCartItem(cartItemId: UUID!, quantity: Int!): Cart!
+
+  """
+  Remove item from cart
+  """
+  removeFromCart(cartItemId: UUID!): Cart!
+
+  """
+  Clear cart
+  """
+  clearCart: Cart!
+}
+
+"""
+Root Subscription type - all subscriptions start here
+"""
+type Subscription {
+  """
+  Subscribe to order status updates
+  """
+  orderStatusUpdated(orderId: UUID!): Order!
+
+  """
+  Subscribe to product inventory updates
+  """
+  productInventoryUpdated(productId: UUID!): Product!
+
+  """
+  Subscribe to new reviews for a product
+  """
+  newReview(productId: UUID!): Review!
+}
+
+"""
+Product type representing an item for sale
+"""
+type Product {
+  id: UUID!
+  name: String!
+  description: String
+  price: Float!
+  compareAtPrice: Float
+  sku: String!
+  category: Category!
+  tags: [Tag!]!
+  images: [ProductImage!]!
+  inventory: Inventory!
+  reviews(limit: Int = 5): [Review!]!
+  averageRating: Float!
+  reviewCount: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""
+Category for organizing products
+"""
+type Category {
+  id: UUID!
+  name: String!
+  slug: String!
+  description: String
+  parent: Category
+  children: [Category!]!
+  products(limit: Int = 10): [Product!]!
+  productCount: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""
+Tag for labeling products
+"""
+type Tag {
+  id: UUID!
+  name: String!
+  slug: String!
+}
+
+"""
+Product image
+"""
+type ProductImage {
+  id: UUID!
+  url: URL!
+  alt: String
+  position: Int!
+}
+
+"""
+Product inventory information
+"""
+type Inventory {
+  quantity: Int!
+  lowStockThreshold: Int!
+  inStock: Boolean!
+  allowsBackorder: Boolean!
+}
+
+"""
+User type representing a customer or admin
+"""
+type User {
+  id: UUID!
+  email: Email!
+  firstName: String
+  lastName: String
+  fullName: String
+  avatar: URL
+  phone: String
+  addresses: [Address!]!
+  orders(limit: Int = 10): [Order!]!
+  cart: Cart
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""
+User address
+"""
+type Address {
+  id: UUID!
+  label: String!
+  street1: String!
+  street2: String
+  city: String!
+  state: String!
+  postalCode: String!
+  country: String!
+  isDefault: Boolean!
+}
+
+"""
+Order type representing a customer order
+"""
+type Order {
+  id: UUID!
+  orderNumber: String!
+  status: OrderStatus!
+  items: [OrderItem!]!
+  subtotal: Float!
+  tax: Float!
+  shipping: Float!
+  total: Float!
+  shippingAddress: Address!
+  billingAddress: Address!
+  notes: String
+  user: User!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  shippedAt: DateTime
+  deliveredAt: DateTime
+}
+
+"""
+Individual item in an order
+"""
+type OrderItem {
+  id: UUID!
+  product: Product!
+  quantity: Int!
+  unitPrice: Float!
+  total: Float!
+}
+
+"""
+Order status enum
+"""
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+"""
+Product review
+"""
+type Review {
+  id: UUID!
+  rating: Int!
+  title: String
+  content: String!
+  product: Product!
+  user: User!
+  helpfulCount: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""
+Shopping cart
+"""
+type Cart {
+  id: UUID!
+  items: [CartItem!]!
+  itemCount: Int!
+  subtotal: Float!
+  user: User!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""
+Individual item in a cart
+"""
+type CartItem {
+  id: UUID!
+  product: Product!
+  quantity: Int!
+  unitPrice: Float!
+  total: Float!
+}
+
+"""
+Authentication payload returned after login/register
+"""
+type AuthPayload {
+  token: String!
+  refreshToken: String!
+  user: User!
+}
+
+"""
+Connection type for paginated products
+"""
+type ProductConnection {
+  edges: [ProductEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"""
+Edge type for product connection
+"""
+type ProductEdge {
+  node: Product!
+  cursor: String!
+}
+
+"""
+Connection type for paginated orders
+"""
+type OrderConnection {
+  edges: [OrderEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"""
+Edge type for order connection
+"""
+type OrderEdge {
+  node: Order!
+  cursor: String!
+}
+
+"""
+Connection type for paginated reviews
+"""
+type ReviewConnection {
+  edges: [ReviewEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"""
+Edge type for review connection
+"""
+type ReviewEdge {
+  node: Review!
+  cursor: String!
+}
+
+"""
+Page info for pagination
+"""
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+"""
+Input for creating a new product
+"""
+input CreateProductInput {
+  name: String!
+  description: String
+  price: Float!
+  compareAtPrice: Float
+  sku: String!
+  categoryId: UUID!
+  tagIds: [UUID!]
+  images: [ProductImageInput!]
+  inventory: InventoryInput!
+}
+
+"""
+Input for updating a product
+"""
+input UpdateProductInput {
+  name: String
+  description: String
+  price: Float
+  compareAtPrice: Float
+  sku: String
+  categoryId: UUID
+  tagIds: [UUID!]
+}
+
+"""
+Input for product images
+"""
+input ProductImageInput {
+  url: URL!
+  alt: String
+  position: Int!
+}
+
+"""
+Input for inventory
+"""
+input InventoryInput {
+  quantity: Int!
+  lowStockThreshold: Int = 10
+  allowsBackorder: Boolean = false
+}
+
+"""
+Input for creating a category
+"""
+input CreateCategoryInput {
+  name: String!
+  description: String
+  parentId: UUID
+}
+
+"""
+Input for updating a category
+"""
+input UpdateCategoryInput {
+  name: String
+  description: String
+  parentId: UUID
+}
+
+"""
+Input for user registration
+"""
+input RegisterInput {
+  email: Email!
+  password: String!
+  firstName: String
+  lastName: String
+}
+
+"""
+Input for updating user profile
+"""
+input UpdateProfileInput {
+  firstName: String
+  lastName: String
+  phone: String
+  avatar: URL
+}
+
+"""
+Input for creating an order
+"""
+input CreateOrderInput {
+  items: [OrderItemInput!]!
+  shippingAddressId: UUID!
+  billingAddressId: UUID
+  notes: String
+}
+
+"""
+Input for order items
+"""
+input OrderItemInput {
+  productId: UUID!
+  quantity: Int!
+}
+
+"""
+Input for creating a review
+"""
+input CreateReviewInput {
+  productId: UUID!
+  rating: Int!
+  title: String
+  content: String!
+}
+
+"""
+Input for updating a review
+"""
+input UpdateReviewInput {
+  rating: Int
+  title: String
+  content: String
+}

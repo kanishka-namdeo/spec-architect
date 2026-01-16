@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "spec-architect": {
+      "command": "node",
+      "args": ["/path/to/mcp-spec-architect/build/index.js"],
+      "env": {
+        "ALLOWED_DIRS": "/home/yourusername/projects",
+        "MAX_FILE_SIZE_MB": "10",
+        "ENABLE_CACHE": "true",
+        "CACHE_TTL_SECONDS": "300"
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "MCP Spec Architect",
+  "version": "1.0.0",
+  "description": "Model Context Protocol server for spec-driven development with AI coding assistants",
+  "author": {
+    "name": "MCP Spec Architect Contributors",
+    "email": "maintainers@spec-architect.io"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mcp-spec-architect/spec-architect.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "openapi",
+    "graphql",
+    "spec",
+    "documentation"
+  ],
+  "entryPoints": ["src/index.ts"],
+  "exclude": [
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "tests/**/*",
+    "node_modules/**/*",
+    "build/**/*"
+  ],
+  "excludeInternal": true,
+  "excludePrivate": true,
+  "excludeProtected": false,
+  "darkHighlightTheme": "github-dark",
+  "lightHighlightTheme": "github-light",
+  "customCss": "./docs/theme/custom.css",
+  "hideGenerator": false,
+  "cname": "docs.spec-architect.io",
+  "readme": "README.md",
+  "tsconfig": "./tsconfig.json"
+}

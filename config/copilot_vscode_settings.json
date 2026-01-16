@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "spec-architect": {
+      "command": "node",
+      "args": ["${workspaceFolder}/path/to/mcp-spec-architect/build/index.js"],
+      "env": {
+        "ALLOWED_DIRS": "${workspaceFolder}",
+        "MAX_FILE_SIZE_MB": "10",
+        "ENABLE_CACHE": "true",
+        "CACHE_TTL_SECONDS": "300"
+      }
+    }
+  }
+}

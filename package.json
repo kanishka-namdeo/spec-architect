@@ -1,0 +1,134 @@
+{
+  "name": "mcp-spec-architect",
+  "version": "1.0.0",
+  "description": "Model Context Protocol server for spec-driven development with AI coding assistants. Parse, validate, generate code, and scaffold routes from OpenAPI, GraphQL, JSON Schema, AsyncAPI, and Protocol Buffer specifications.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "spec-driven",
+    "openapi",
+    "graphql",
+    "asyncapi",
+    "json-schema",
+    "protobuf",
+    "api-specifications",
+    "ai-assistant",
+    "copilot",
+    "claude",
+    "cursor",
+    "trae",
+    "code-generation",
+    "type-generation"
+  ],
+  "homepage": "https://github.com/mcp-spec-architect/spec-architect",
+  "bugs": {
+    "url": "https://github.com/mcp-spec-architect/spec-architect/issues",
+    "email": "bugs@spec-architect.io"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mcp-spec-architect/spec-architect.git",
+    "directory": "packages/mcp-spec-architect"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "MCP Spec Architect Contributors",
+    "email": "maintainers@spec-architect.io",
+    "url": "https://spec-architect.io"
+  },
+  "main": "build/index.js",
+  "types": "build/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "import": "./build/index.js",
+      "require": "./build/index.js",
+      "default": "./build/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "scripts": {
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run test && npm run build",
+    "preversion": "npm run lint",
+    "version": "npm run changelog && git add CHANGELOG.md",
+    "postversion": "git push && git push --tags",
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "dev": "ts-node src/index.ts",
+    "start": "node build/index.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "format": "prettier --write 'src/**/*.ts'",
+    "inspect": "npx @modelcontextprotocol/inspector node build/index.js",
+    "release": "np",
+    "docs:generate": "typedoc --out docs src/index.ts",
+    "clean": "rm -rf build coverage .nyc_output"
+  },
+  "dependencies": {
+    "@apidevtools/swagger-parser": "^10.0.3",
+    "@graphql-tools/load-files": "^7.0.0",
+    "@graphql-tools/utils": "^10.0.13",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "ajv": "^8.12.0",
+    "ajv-formats": "^2.1.1",
+    "glob": "^10.3.10",
+    "graphql": "^16.8.1",
+    "json-schema-to-typescript": "^13.1.2",
+    "minimatch": "^9.0.3",
+    "protobufjs": "^7.2.6",
+    "quicktype-core": "^23.0.170",
+    "yaml": "^2.3.4"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.1.0",
+    "@types/jest": "^29.5.11",
+    "@types/json-schema": "^7.0.15",
+    "@types/minimatch": "^5.1.2",
+    "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "eslint": "^8.55.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.0",
+    "eslint-plugin-jest": "^27.6.0",
+    "eslint-plugin-prettier": "^5.0.1",
+    "husky": "^8.0.3",
+    "jest": "^29.7.0",
+    "np": "^9.2.0",
+    "prettier": "^3.1.0",
+    "ts-jest": "^29",
+    "ts-node": "^10.1.1.9.2",
+    "typedoc": "^0.25.4",
+    "typescript": "^5.3.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "funding": {
+    "type": "opencollective",
+    "url": "https://opencollective.com/spec-architect"
+  },
+  "maintainers": [
+    {
+      "name": "mcp-spec-architect",
+      "email": "maintainers@spec-architect.io"
+    }
+  ]
+}
